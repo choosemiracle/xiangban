@@ -15,8 +15,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
       - run: npm run build
+      - run: npm test
       - run: npm run validate
       - name: 检查 docs 与生成结果一致
         run: git diff --exit-code -- docs worker/index.js
