@@ -52,11 +52,12 @@ function exifJpeg(date = '2026:05:01 12:34:56') {
 
 const photoBytes = exifJpeg()
 const photoBlob = new Blob([photoBytes], { type: 'image/jpeg' })
-async function upload(id, { author = '', note = '', bytes = photoBlob, origin = base, sha = '' } = {}) {
+async function upload(id, { author = '', note = '', wish = '', bytes = photoBlob, origin = base, sha = '' } = {}) {
   const f = new FormData()
   f.append('photo', bytes, 'p.jpg')
   f.append('author', author)
   f.append('note', note)
+  f.append('wish', wish)
   if (sha) f.append('sha256', sha)
   return worker.fetch(new Request(base + '/upload/' + id, { method: 'POST', headers: { Origin: origin }, body: f }), env)
 }
@@ -64,7 +65,7 @@ async function upload(id, { author = '', note = '', bytes = photoBlob, origin = 
 // 1) 上传：EXIF 拍摄时间、署名、留言、审核状态、SHA-256
 const id1 = 'a'.repeat(32), id2 = 'b'.repeat(32), id3 = 'c'.repeat(32)
 const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', photoBytes))].map((n) => n.toString(16).padStart(2, '0')).join('')
-let r = await upload(id1, { author: '阿香', note: '茶香还在', sha: digest })
+let r = await upload(id1, { author: '阿香', note: '茶香还在', wish: '愿香伴年年有今日', sha: digest })
 assert.equal(r.status, 200)
 assert.equal((await r.json()).status, 'pending')
 let data = await (await get('/api/photos')).json()
@@ -73,6 +74,7 @@ assert.equal(data.photos[0].shotAt, '2026-05-01T12:34:56')
 assert.equal(data.photos[0].sha256, digest)
 assert.equal(data.photos[0].name, '阿香')
 assert.equal(data.photos[0].note, '茶香还在')
+assert.equal(data.photos[0].wish, '愿香伴年年有今日')
 
 // 错误 sha256 应拒绝
 assert.equal((await upload(id2, { sha: '0'.repeat(64) })).status, 400)
@@ -112,10 +114,12 @@ assert.equal((await get('/api/photos', false)).status, 403)
 // 5) PATCH 编辑 / 精选 / 审核
 r = await authed('/api/photos/' + id1, {
   method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ name: '阿香·改', note: '第一杯茶', status: 'approved', featured: true, shotAt: '2026-05-02' }),
+  body: JSON.stringify({ name: '阿香·改', note: '第一杯茶', wish: '愿香伴岁岁常相见', status: 'approved', featured: true, shotAt: '2026-05-02' }),
 })
 assert.equal(r.status, 200)
 assert.equal((await r.json()).photo.featured, true)
+assert.equal((await authed('/api/photos')).status, 200)
+assert.equal((await (await authed('/api/photos')).json()).photos.find((p) => p.id === id1).wish, '愿香伴岁岁常相见')
 // customMetadata 同步更新
 const storedObj = await env.BUCKET.get('photos/' + id1 + '.jpeg')
 assert.equal(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(storedObj.customMetadata.data), (c) => c.charCodeAt(0)))).name, '阿香·改')
@@ -133,7 +137,8 @@ const manifest = await (await authed('/api/manifest?scope=approved')).json()
 assert.equal(manifest.photos.length, 3)
 assert.equal(manifest.photos[0].url, '/photos/' + id2 + '.jpeg')
 const csv = await (await authed('/export.csv')).text()
-assert.match(csv, /阿香·改.*第一杯茶/)
+assert.match(csv, /阿香·改.*愿香伴岁岁常相见.*第一杯茶/)
+assert.match(csv, /"寄语"|寄语/)
 
 // 8) 删除单个与批量
 assert.equal((await authed('/api/photos/' + id3, { method: 'DELETE' })).status, 404)

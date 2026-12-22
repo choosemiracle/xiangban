@@ -10,6 +10,12 @@ const get = (p, owner = false) => worker.fetch(new Request(base + p, { headers: 
 // 前端脚本必须语法有效
 const uploadPage = await (await get('/')).text()
 new Function(uploadPage.split('<script>')[1].split('</script>')[0])
+// 首页文案、最多 3 张、寄语栏
+assert(uploadPage.includes('一炷香、一幅字、一杯茶、一顿饭、一次围坐、一个欢笑的瞬间'))
+assert(uploadPage.includes('const MAX_PHOTOS=3'))
+assert(uploadPage.includes('最多 3 张'))
+assert(uploadPage.includes('id="wish"'))
+assert(uploadPage.includes('你对香伴的寄语'))
 const adminPage = await (await get('/admin')).text()
 assert(adminPage.includes('/admin.js'))
 const adminJs = await (await get('/admin.js')).text()

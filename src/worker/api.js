@@ -1,7 +1,7 @@
 // 上传接口与管理后台 API
 
 import {
-  MAX_PHOTO_BYTES, MAX_AUTHOR_LEN, MAX_NOTE_LEN, ID_PATTERN, KEY_PATTERN,
+  MAX_PHOTO_BYTES, MAX_AUTHOR_LEN, MAX_NOTE_LEN, MAX_WISH_LEN, ID_PATTERN, KEY_PATTERN,
   STATUS, GITHUB_ORIGIN, detectExt, EXT_MIME, cleanText, encodeRecordData,
   escapeHtml, duplicateGroups, normalizeRecord,
 } from '../shared/model.js';
@@ -82,6 +82,7 @@ export async function handleUpload(req, env, id) {
     id, key, ext,
     name: cleanText(form.get('author'), MAX_AUTHOR_LEN),
     note: cleanText(form.get('note'), MAX_NOTE_LEN),
+    wish: cleanText(form.get('wish'), MAX_WISH_LEN),
     status, featured: false,
     order: Date.now(),
     shotAt, submittedAt: now, updatedAt: now,
@@ -107,9 +108,9 @@ function csvCell(v) {
 }
 
 function buildCsv(records) {
-  const header = ['文件名', '姓名', '留言', '拍摄时间', '提交时间（北京时间）', '审核状态', '精选'];
+  const header = ['文件名', '姓名', '寄语', '留言', '拍摄时间', '提交时间（北京时间）', '审核状态', '精选'];
   const lines = records.map((r) => [
-    r.key.slice(7), r.name || '匿名', r.note, r.shotAt || '',
+    r.key.slice(7), r.name || '匿名', r.wish, r.note, r.shotAt || '',
     r.submittedAt ? new Date(r.submittedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) : '',
     r.status, r.featured ? '是' : '否',
   ].map(csvCell).join(','));
@@ -184,6 +185,7 @@ export async function handleAdminApi(req, env, p) {
       if (!rec) return null;
       if ('name' in body) rec.name = cleanText(body.name, MAX_AUTHOR_LEN);
       if ('note' in body) rec.note = cleanText(body.note, MAX_NOTE_LEN);
+      if ('wish' in body) rec.wish = cleanText(body.wish, MAX_WISH_LEN);
       if ('status' in body && Object.values(STATUS).includes(body.status)) rec.status = body.status;
       if ('featured' in body) rec.featured = !!body.featured;
       if ('shotAt' in body) rec.shotAt = cleanText(body.shotAt, 40) || null;

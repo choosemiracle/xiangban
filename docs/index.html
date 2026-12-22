@@ -16,7 +16,7 @@ header .brand{display:flex;align-items:center;gap:9px;letter-spacing:.24em;font-
 svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 header .brand svg{width:27px;height:27px;stroke-width:1.15}
 h1{font:400 clamp(38px,6vw,58px)/1.3 "Songti SC",STSong,"Noto Serif CJK SC",serif;letter-spacing:.14em;margin:24px 0 14px}
-header p{margin:0;max-width:34em;line-height:2;letter-spacing:.05em;font-size:15px}
+header p{margin:0;max-width:40em;line-height:2;letter-spacing:.05em;font-size:15px}
 section{background:#fff;border:1px solid var(--line);border-radius:20px;margin-top:20px;padding:30px 40px;box-shadow:0 6px 26px #46361007}
 button,input,textarea{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer}
@@ -78,15 +78,17 @@ article textarea{font-size:14px;padding:8px 10px}
 <header>
   <div class="brand"><svg viewBox="0 0 32 32"><g id="petal"><ellipse cx="16" cy="9" rx="4" ry="7"/></g><use href="#petal" transform="rotate(60 16 16)"/><use href="#petal" transform="rotate(120 16 16)"/><use href="#petal" transform="rotate(180 16 16)"/><use href="#petal" transform="rotate(240 16 16)"/><use href="#petal" transform="rotate(300 16 16)"/></svg>香伴觉知空间</div>
   <h1>香伴这一年</h1>
-  <p>一顿饭，一次围坐，一个笑起来的瞬间。<br>挑几张你舍不得删的照片，<br>和我们一起，拼出这一年的回忆。</p>
+  <p>一炷香、一幅字、一杯茶、一顿饭、一次围坐、一个欢笑的瞬间。<br>挑几张你舍不得删的照片，<br>和我们一起，拼出这一年的回忆。</p>
 </header>
 
 <section id="form">
   <div id="list"></div>
   <input id="files" type="file" hidden multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
-  <button id="add" class="pick" type="button"><svg viewBox="0 0 32 32"><path d="M17 5H7a4 4 0 0 0-4 4v15a4 4 0 0 0 4 4h18a4 4 0 0 0 4-4V14M3 23l7-7 6 6 6-7 7 7M25 2v10M20 7h10"/><circle cx="12" cy="11" r="2"/></svg><strong id="choose">选择照片</strong><small>可多选，单张不超过 25 MB · 可逐张写一句话</small></button>
+  <button id="add" class="pick" type="button"><svg viewBox="0 0 32 32"><path d="M17 5H7a4 4 0 0 0-4 4v15a4 4 0 0 0 4 4h18a4 4 0 0 0 4-4V14M3 23l7-7 6 6 6-7 7 7M25 2v10M20 7h10"/><circle cx="12" cy="11" r="2"/></svg><strong id="choose">选择照片</strong><small>最多 3 张，单张不超过 25 MB · 可逐张写一句话</small></button>
   <label for="name">你的姓名 <small>（选填，留空即匿名）</small></label>
   <input id="name" type="text" placeholder="怎么称呼你？留空也可以" maxlength="40" autocomplete="off">
+  <label for="wish">你对香伴的寄语 <small>（选填）</small></label>
+  <textarea id="wish" rows="4" maxlength="500" placeholder="想对香伴说的话，写在这里……"></textarea>
   <button id="submit" class="primary" type="button"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><span id="send">提交照片</span></button>
   <div id="msg" role="status"></div>
   <footer><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>原图与拍摄时间原样保留，仅交给召集人用于年度回忆</footer>
@@ -101,6 +103,7 @@ article textarea{font-size:14px;padding:8px 10px}
 <script>
 const $=id=>document.getElementById(id);
 const API='https://xiangban-memories-2026.workspace-384571.chatgpt.site';
+const MAX_PHOTOS=3;
 const items=[];
 let busy=false;
 
@@ -193,17 +196,20 @@ function render(){
     else{state.textContent='';state.className='state'}
     list.append(row);
   });
-  $('choose').textContent=items.length?'继续添加照片':'选择照片';
+  $('choose').textContent=items.length>=MAX_PHOTOS?'已选满 '+MAX_PHOTOS+' 张':items.length?'继续添加照片':'选择照片';
   const left=items.filter(x=>!x.saved).length;
   $('send').textContent=left?'提交照片（'+left+' 张）':'提交照片';
-  $('name').disabled=busy||items.some(x=>x.saved);
-  $('add').disabled=$('submit').disabled=busy;
+  $('name').disabled=$('wish').disabled=busy||items.some(x=>x.saved);
+  $('add').disabled=busy||items.length>=MAX_PHOTOS;
+  $('submit').disabled=busy;
 }
 
 async function addFiles(fileList){
   $('msg').textContent='';
+  let over=false,skipped=false;
   for(const file of fileList){
-    if(!file.size||file.size>25*1024*1024){$('msg').textContent='已跳过空文件或超过 25 MB 的照片';continue}
+    if(items.length>=MAX_PHOTOS){over=true;break}
+    if(!file.size||file.size>25*1024*1024){skipped=true;continue}
     if(items.some(x=>x.file.name===file.name&&x.file.size===file.size&&x.file.lastModified===file.lastModified))continue;
     const x={file,url:URL.createObjectURL(file),note:'',id:uid(),saved:false,error:'',progress:0,sha256:'',shotAt:null,width:0,height:0};
     items.push(x);
@@ -212,13 +218,15 @@ async function addFiles(fileList){
       x.shotAt=shotAt;x.sha256=sha256;x.width=d.w;x.height=d.h;render();
     });
   }
+  $('msg').textContent=over?'最多选择 '+MAX_PHOTOS+' 张照片，多余的照片已忽略'
+    :skipped?'已跳过空文件或超过 25 MB 的照片':'';
   render();
 }
 $('add').onclick=()=>$('files').click();
 $('files').onchange=e=>{addFiles(e.target.files);e.target.value=''};
 $('add').ondragover=e=>{e.preventDefault();$('add').classList.add('over')};
 $('add').ondragleave=()=>$('add').classList.remove('over');
-$('add').ondrop=e=>{e.preventDefault();$('add').classList.remove('over');addFiles(e.target.files)};
+$('add').ondrop=e=>{e.preventDefault();$('add').classList.remove('over');addFiles(e.dataTransfer?.files||e.target.files||[])};
 
 function uploadOne(x){
   return new Promise(resolve=>{
@@ -227,6 +235,7 @@ function uploadOne(x){
     data.append('photo',x.file);
     data.append('author',$('name').value.trim());
     data.append('note',x.note.trim());
+    data.append('wish',$('wish').value.trim());
     if(x.shotAt)data.append('shotAt',x.shotAt);
     if(x.sha256)data.append('sha256',x.sha256);
     if(x.file.lastModified)data.append('fileModified',String(x.file.lastModified));

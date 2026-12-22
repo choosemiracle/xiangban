@@ -3,6 +3,7 @@
 export const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
 export const MAX_AUTHOR_LEN = 40;
 export const MAX_NOTE_LEN = 200;
+export const MAX_WISH_LEN = 500;
 export const ID_PATTERN = /^[a-f0-9]{32}$/;
 export const KEY_PATTERN = /^photos\/[a-f0-9]{32}\.(jpeg|png|webp|heic)$/;
 export const INDEX_KEY = 'meta/index.json';
@@ -60,6 +61,7 @@ export function encodeRecordData(rec) {
   return b64encode(JSON.stringify({
     name: rec.name || '',
     note: rec.note || '',
+    wish: rec.wish || '',
     status: rec.status || STATUS.APPROVED,
     featured: !!rec.featured,
     order: rec.order || 0,
@@ -93,6 +95,8 @@ export function normalizeRecord(raw, object = null) {
     name: cleanText(raw.name ?? legacy.name, MAX_AUTHOR_LEN),
     // 匿名提交时 name 为 ''，前端展示为「匿名」
     note: cleanText(raw.note ?? legacy.note, MAX_NOTE_LEN),
+    // 寄语是整次投稿的一句话，同一批照片会各存一份，便于后台逐张查看与导出
+    wish: cleanText(raw.wish, MAX_WISH_LEN),
     status: [STATUS.PENDING, STATUS.APPROVED, STATUS.REJECTED].includes(raw.status)
       ? raw.status
       : STATUS.APPROVED, // 历史照片默认已通过，保证原有数据不丢失

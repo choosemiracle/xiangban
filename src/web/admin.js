@@ -123,7 +123,7 @@
       if (f.range === 'undated' && p.shotAt) return false;
       if (f.range === 'this-year' && (!p.shotAt || fmtDate(p.shotAt).slice(0, 4) !== String(year))) return false;
       if (f.range === 'last-year' && (!p.shotAt || fmtDate(p.shotAt).slice(0, 4) !== String(year - 1))) return false;
-      if (f.q && ![p.name, p.note, p.key, fmtDate(p.shotAt)].join(' ').toLowerCase().includes(f.q)) return false;
+      if (f.q && ![p.name, p.note, p.wish, p.key, fmtDate(p.shotAt)].join(' ').toLowerCase().includes(f.q)) return false;
       return true;
     });
     const comparators = {
@@ -177,6 +177,7 @@
         <div class="info">
           <div class="who"><span>${esc(p.name || '匿名')}</span><small>${fmtDate(p.shotAt) ? '拍摄 ' + fmtDate(p.shotAt) : '无拍摄时间'}</small></div>
           <p class="note">${esc(p.note) || '<span style="color:#aaa">无留言</span>'}</p>
+          ${p.wish ? '<p class="wish">寄语：' + esc(p.wish) + '</p>' : ''}
           <div class="foot"><span>提交 ${fmtTime(p.submittedAt)}</span><span><button data-edit="${p.id}">编辑</button><button class="del" data-del="${p.id}">删除</button></span></div>
         </div></article>`;
     }).join('');
@@ -281,6 +282,7 @@
     state.editing = p;
     $('e-name').value = p.name || '';
     $('e-note').value = p.note || '';
+    $('e-wish').value = p.wish || '';
     $('e-shot').value = p.shotAt || '';
     $('e-status').value = p.status;
     $('e-featured').checked = !!p.featured;
@@ -296,7 +298,7 @@
     if (shot && !/^\d{4}-\d{2}-\d{2}/.test(shot)) { toast('拍摄时间格式应为 YYYY-MM-DD'); return; }
     try {
       await jsonApi('/api/photos/' + p.id, 'PATCH', {
-        name: $('e-name').value, note: $('e-note').value,
+        name: $('e-name').value, note: $('e-note').value, wish: $('e-wish').value,
         status: $('e-status').value, featured: $('e-featured').checked, shotAt: shot,
       });
       $('modal').classList.add('hidden'); await load(); toast('已保存');
@@ -463,7 +465,7 @@
       cover.addText('香伴觉知空间', { x: 1, y: 1.6, w: 11.3, h: 0.5, fontSize: 14, fontFace: 'Songti SC', color: '405B38', charSpacing: 6, align: 'center' });
       cover.addText(state.title, { x: 1, y: 2.3, w: 11.3, h: 1.4, fontSize: 46, fontFace: 'Songti SC', color: '2C3027', align: 'center', charSpacing: 8 });
       cover.addShape(pptx.ShapeType.line, { x: 5.9, y: 4.0, w: 1.5, h: 0, line: { color: 'B08B4F', width: 1 } });
-      cover.addText('一顿饭，一次围坐，一个笑起来的瞬间', { x: 1, y: 4.4, w: 11.3, h: 0.7, fontSize: 16, fontFace: 'Songti SC', color: '787B70', align: 'center', charSpacing: 3 });
+      cover.addText('一炷香、一幅字、一杯茶、一顿饭、一次围坐、一个欢笑的瞬间', { x: 1, y: 4.4, w: 11.3, h: 0.7, fontSize: 16, fontFace: 'Songti SC', color: '787B70', align: 'center', charSpacing: 3 });
       cover.addText(String(new Date().getFullYear()), { x: 1, y: 6.3, w: 11.3, h: 0.4, fontSize: 12, color: '9A9C92', align: 'center' });
 
       for (let i = 0; i < list.length; i++) {
@@ -495,8 +497,8 @@
     return '"' + (/^[\s]*[=+@-]/.test(s) ? "'" : '') + s.replaceAll('"', '""') + '"';
   }
   function manifestCsv(list) {
-    const head = ['文件名', '署名', '留言', '拍摄时间', '提交时间', '审核状态', '精选'];
-    const rows = list.map((p) => [p.key.slice(7), p.name || '匿名', p.note, p.shotAt || '',
+    const head = ['文件名', '署名', '寄语', '留言', '拍摄时间', '提交时间', '审核状态', '精选'];
+    const rows = list.map((p) => [p.key.slice(7), p.name || '匿名', p.wish || '', p.note, p.shotAt || '',
       p.submittedAt ? new Date(p.submittedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) : '',
       p.status, p.featured ? '是' : '否'].map(csvEscape).join(','));
     return '\uFEFF' + head.map(csvEscape).join(',') + '\r\n' + rows.join('\r\n');
@@ -513,7 +515,7 @@
     const manifest = {
       title: state.title, exportedAt: new Date().toISOString(),
       photos: list.map((p) => ({
-        file: 'photos/' + p.key.slice(7), name: p.name, author: p.name || '匿名', note: p.note,
+        file: 'photos/' + p.key.slice(7), name: p.name, author: p.name || '匿名', note: p.note, wish: p.wish || '',
         shotAt: p.shotAt, submittedAt: p.submittedAt, status: p.status, featured: p.featured,
         width: p.width, height: p.height, sha256: p.sha256,
       })),
@@ -540,7 +542,7 @@
     if ($('book-featured').checked) list = list.filter((p) => p.featured);
     if (!list.length) { toast('没有可收录的照片'); return; }
     const book = $('book');
-    book.innerHTML = `<div class="book-page book-cover"><div class="c-mark">香伴觉知空间</div><h1>${esc(state.title)}</h1><div class="rule"></div><p>一顿饭，一次围坐，一个笑起来的瞬间。<br>把这一年，轻轻收进纸里。</p><div class="c-foot">${new Date().getFullYear()} · 集体记忆纪念册</div></div>` +
+    book.innerHTML = `<div class="book-page book-cover"><div class="c-mark">香伴觉知空间</div><h1>${esc(state.title)}</h1><div class="rule"></div><p>一炷香、一幅字、一杯茶、一顿饭、一次围坐、一个欢笑的瞬间。<br>把这一年，轻轻收进纸里。</p><div class="c-foot">${new Date().getFullYear()} · 集体记忆纪念册</div></div>` +
       list.map((p, i) => `<div class="book-page book-item"><div class="img-wrap"><img src="${photoUrl(p)}" alt=""></div><div class="cap"><p class="note">${esc(p.note || '')}</p><p class="by">${esc(p.name || '匿名')}${p.shotAt ? ' · ' + fmtDate(p.shotAt) : ''}</p></div><span class="pg">${i + 2}</span></div>`).join('') +
       `<div class="book-page book-end"><h2>谢谢你<br>让这一年有迹可循</h2><p>香伴觉知空间 · ${new Date().getFullYear()}</p></div>`;
     book.classList.remove('hidden');

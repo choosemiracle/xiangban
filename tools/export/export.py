@@ -113,7 +113,14 @@ def make_slide(photo, meta, width, height, font_path, kind="photo", title="香�
         draw_tracked(draw, title, int(height * 0.43), width, f_title, INK, tracking=int(width * 0.012))
         draw.line([(width // 2 - int(width * 0.035), int(height * 0.545)),
                    (width // 2 + int(width * 0.035), int(height * 0.545))], fill=GOLD, width=max(1, width // 960))
-        draw_tracked(draw, "一顿饭，一次围坐，一个笑起来的瞬间", int(height * 0.585), width, f_sub, MUTED)
+        tagline = "一炷香、一幅字、一杯茶、一顿饭、一次围坐、一个欢笑的瞬间"
+        # 长标语按可用宽度自动缩字号，横竖两种画幅都不越界
+        sub_size = int(width * 0.022)
+        f_sub = font(sub_size, font_path)
+        while sub_size > 10 and sum(draw.textlength(c, font=f_sub) for c in tagline) > width * 0.88:
+            sub_size = max(10, int(sub_size * 0.9))
+            f_sub = font(sub_size, font_path)
+        draw_tracked(draw, tagline, int(height * 0.585), width, f_sub, MUTED)
         return img
 
     if kind == "end":
