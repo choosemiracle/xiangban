@@ -3,8 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/upload.mjs",
+    "test": "node tests/upload.mjs && node tests/api.mjs",
     "build": "bash scripts/build.sh",
-    "validate": "node scripts/validate-artifact.mjs"
+    "validate": "node scripts/validate-artifact.mjs",
+    "dev": "wrangler dev --port 8787",
+    "deploy:worker": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jszip": "^3.10.2",
+    "pptxgenjs": "^4.0.1",
+    "wrangler": "^4.176.2"
   }
 }

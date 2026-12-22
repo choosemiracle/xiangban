@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>香伴 · 上传检查</title><button>用横幅检查上传和读取</button><p></p><script>
+document.querySelector('button').onclick=async()=>{
+const p=document.querySelector('p');p.textContent='检查中';
+try{
+const data=new FormData();data.append('photo',await(await fetch('./tea.jpg')).blob(),'tea.jpg');data.append('note','测试留言');data.append('check','1');
+const r=await fetch('{{API_BASE}}/upload/'+crypto.randomUUID().replaceAll('-',''),{method:'POST',body:data});
+p.textContent=r.ok&&(await r.json()).saved?'照片与留言读写一致，临时数据已清理':'检查失败 '+r.status
+}catch(e){p.textContent=e.message}
+}
+</script>

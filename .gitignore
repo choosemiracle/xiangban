@@ -5,3 +5,9 @@ node_modules/
 .env*
 .dev.vars*
 .openai/hosting.json
+src/worker/assets.js
+tools/export/*.mp4
+tools/export/*.pdf
+tools/export/*.zip
+__pycache__/
+*.pyc

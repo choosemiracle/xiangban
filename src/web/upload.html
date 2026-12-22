@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f7f5ee">
+<title>香伴这一年 · 照片征集</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f5ee;--ink:#2c3027;--sage:#405b38;--sage-soft:#eef2e8;--line:#e5e3d8;--muted:#787b70;--clay:#9a5338}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:860px;margin:0 auto;padding:30px 20px 48px}
+header{position:relative;background:linear-gradient(90deg,#141e11b8,#141e1120 84%),url(./tea.jpg) center/cover;color:#fffdf4;padding:38px 6% 44px;border-radius:20px;overflow:hidden}
+header .brand{display:flex;align-items:center;gap:9px;letter-spacing:.24em;font-size:13px;opacity:.94}
+svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+header .brand svg{width:27px;height:27px;stroke-width:1.15}
+h1{font:400 clamp(38px,6vw,58px)/1.3 "Songti SC",STSong,"Noto Serif CJK SC",serif;letter-spacing:.14em;margin:24px 0 14px}
+header p{margin:0;max-width:34em;line-height:2;letter-spacing:.05em;font-size:15px}
+section{background:#fff;border:1px solid var(--line);border-radius:20px;margin-top:20px;padding:30px 40px;box-shadow:0 6px 26px #46361007}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+button:disabled{cursor:default;opacity:.7}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;background:var(--sage-soft);border:1.5px dashed #96a489;border-radius:14px;padding:26px 8px;color:#425c36;transition:background .2s,border-color .2s}
+.pick:hover,.pick.over{background:#e6ede0;border-color:#6f8764}
+.pick svg{width:40px;height:40px;stroke-width:1.3;margin-bottom:3px}
+.pick strong{font-weight:500;font-size:18px;letter-spacing:.06em}
+.pick small{font-size:13px;color:#6b7c61}
+label{display:block;font-size:14px;font-weight:500;letter-spacing:.06em;margin:24px 0 8px}
+label small{font-weight:400;color:var(--muted);letter-spacing:0}
+input[type=text],textarea{width:100%;min-width:0;border:1px solid #dedfd6;border-radius:10px;padding:11px 14px;background:#fff;outline:none}
+textarea{resize:vertical;display:block;line-height:1.55}
+input[type=text]:focus,textarea:focus,button:focus-visible{outline:2px solid #829572;outline-offset:1px}
+::placeholder{color:#9b9e94}
+.primary{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;background:var(--sage);color:#fff;padding:14px;border-radius:11px;margin-top:24px;letter-spacing:.1em;font-size:16px;font-weight:500}
+.primary:hover{background:#334d2c}
+.primary svg{width:19px;height:19px}
+footer{display:flex;align-items:center;justify-content:center;gap:7px;margin:18px 0 0;font-size:13px;color:var(--muted)}
+footer svg{width:15px;height:15px}
+#msg{color:var(--clay);text-align:center;margin-top:12px;font-size:14px;min-height:1em}
+#msg:empty{display:none}
+article{display:flex;gap:15px;border-top:1px solid #efeee8;padding:17px 0}
+.thumb{position:relative;flex:none;width:96px;height:104px;border-radius:9px;background:#f1f0ea;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8d9086;font-size:12px;text-align:center;padding:6px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .fallback{display:none}
+.thumb.heic .fallback{display:block}
+.thumb.heic img{display:none}
+.body{flex:1;min-width:0;overflow-wrap:anywhere}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.meta{font-size:12px;color:var(--muted);letter-spacing:.03em}
+.meta .shot{color:var(--sage);margin-left:8px}
+.row button{font-size:13px;color:var(--clay);padding:3px 5px}
+.row button.retry{color:var(--sage);margin-right:9px}
+article textarea{font-size:14px;padding:8px 10px}
+.progress{height:3px;background:#ecebe3;border-radius:3px;margin-top:8px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--sage);transition:width .2s}
+.state{font-size:12px;color:var(--sage);margin-top:5px}
+.state.err{color:var(--clay)}
+#done{text-align:center;padding:44px 20px}
+#done h2{font:400 28px/1.5 "Songti SC",STSong,serif;letter-spacing:.1em;margin:0 0 14px}
+#done p{color:var(--muted);font-size:15px;margin:0 0 26px}
+#done .primary{width:auto;display:inline-flex;padding:12px 32px}
+.hidden{display:none!important}
+@media(max-width:600px){
+ main{padding:0 0 24px}
+ header{border-radius:0;padding:28px 23px 46px;background-position:58% center;background-image:linear-gradient(90deg,#0e170bcc,#16190928),url(./tea.jpg)}
+ header p{font-size:14px;letter-spacing:0}
+ section{margin:-20px 12px 0;padding:22px 17px;border-radius:17px;position:relative}
+ .pick{padding:28px 4px}
+ article{gap:11px}
+ .thumb{width:76px;height:88px}
+ footer{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32"><g id="petal"><ellipse cx="16" cy="9" rx="4" ry="7"/></g><use href="#petal" transform="rotate(60 16 16)"/><use href="#petal" transform="rotate(120 16 16)"/><use href="#petal" transform="rotate(180 16 16)"/><use href="#petal" transform="rotate(240 16 16)"/><use href="#petal" transform="rotate(300 16 16)"/></svg>香伴觉知空间</div>
+  <h1>香伴这一年</h1>
+  <p>一顿饭，一次围坐，一个笑起来的瞬间。<br>挑几张你舍不得删的照片，<br>和我们一起，拼出这一年的回忆。</p>
+</header>
+
+<section id="form">
+  <div id="list"></div>
+  <input id="files" type="file" hidden multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+  <button id="add" class="pick" type="button"><svg viewBox="0 0 32 32"><path d="M17 5H7a4 4 0 0 0-4 4v15a4 4 0 0 0 4 4h18a4 4 0 0 0 4-4V14M3 23l7-7 6 6 6-7 7 7M25 2v10M20 7h10"/><circle cx="12" cy="11" r="2"/></svg><strong id="choose">选择照片</strong><small>可多选，单张不超过 25 MB · 可逐张写一句话</small></button>
+  <label for="name">你的姓名 <small>（选填，留空即匿名）</small></label>
+  <input id="name" type="text" placeholder="怎么称呼你？留空也可以" maxlength="40" autocomplete="off">
+  <button id="submit" class="primary" type="button"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><span id="send">提交照片</span></button>
+  <div id="msg" role="status"></div>
+  <footer><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>原图与拍摄时间原样保留，仅交给召集人用于年度回忆</footer>
+</section>
+
+<section id="done" class="hidden">
+  <h2 id="thank"></h2>
+  <p>谢谢你，让我们从你的眼里再看一次这一年。</p>
+  <button class="primary" type="button" onclick="location.reload()">再传几张</button>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const API='{{API_BASE}}';
+const items=[];
+let busy=false;
+
+function uid(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function formatShot(s){if(!s)return '';const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);return m?m[1]+'.'+m[2]+'.'+m[3]:''}
+
+// 只读取前 256KB，解析 JPEG/HEIC 中的 EXIF DateTimeOriginal
+async function readShotAt(file){
+  try{
+    const bytes=new Uint8Array(await file.slice(0,262144).arrayBuffer());
+    let start=-1;
+    for(let i=0;i+10<=bytes.length;i++){
+      if(bytes[i]===0x45&&bytes[i+1]===0x78&&bytes[i+2]===0x69&&bytes[i+3]===0x66&&bytes[i+4]===0&&bytes[i+5]===0){
+        const t=i+6;
+        if((bytes[t]===0x49&&bytes[t+1]===0x49&&bytes[t+2]===0x2a)||(bytes[t]===0x4d&&bytes[t+1]===0x4d&&bytes[t+3]===0x2a)){start=t;break}
+      }
+    }
+    if(start<0)return null;
+    const view=new DataView(bytes.buffer,bytes.byteOffset+start,bytes.byteLength-start);
+    const little=bytes[start]===0x49;
+    const u16=a=>a+2<=view.byteLength?view.getUint16(a,little):-1;
+    const u32=a=>a+4<=view.byteLength?view.getUint32(a,little):-1;
+    function ifd(off){
+      const m=new Map(),n=u16(off);if(n<0||n>500)return m;
+      for(let i=0;i<n;i++){
+        const e=off+2+i*12,tag=u16(e),type=u16(e+2),cnt=u32(e+4);
+        if(tag<0||type<0||cnt<0)break;
+        if(type===4||type===13)m.set(tag,u32(e+8));
+        else if(type===2&&cnt>0&&cnt<64){
+          const at=cnt<=4?e+8:u32(e+8);if(at<0||at+cnt>view.byteLength)continue;
+          let s='';for(let k=0;k<cnt;k++){const c=view.getUint8(at+k);if(!c)break;s+=String.fromCharCode(c)}
+          m.set(tag,s.trim());
+        }
+      }
+      return m;
+    }
+    const exifAt=ifd(u32(4)).get(0x8769);if(typeof exifAt!=='number'||exifAt<=0)return null;
+    const ex=ifd(exifAt);
+    for(const tag of [0x9003,0x9004]){
+      const m=/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec(ex.get(tag)||'');
+      if(m)return m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]+':'+m[5]+':'+m[6];
+    }
+  }catch(e){}
+  return null;
+}
+async function digest(file){
+  try{
+    const h=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+    return [...new Uint8Array(h)].map(n=>n.toString(16).padStart(2,'0')).join('');
+  }catch(e){return ''}
+}
+async function dimensions(file){
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type))return {w:0,h:0};
+  try{
+    const url=URL.createObjectURL(file);
+    const img=new Image();img.src=url;
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=rej});
+    const d={w:img.naturalWidth||0,h:img.naturalHeight||0};URL.revokeObjectURL(url);return d;
+  }catch(e){return {w:0,h:0}}
+}
+
+function render(){
+  const list=$('list');list.replaceChildren();
+  items.forEach((x,i)=>{
+    const row=document.createElement('article');
+    row.innerHTML='<div class="thumb"><img alt="照片预览"><span class="fallback">手机原图<br>暂不支持预览</span></div>'+
+      '<div class="body"><div class="row"><div class="meta">照片 '+(i+1)+'<span class="shot">'+(x.shotAt?esc(formatShot(x.shotAt)):'')+'</span></div>'+
+      '<div><button class="retry hidden" type="button">重试</button><button class="remove" type="button">移除</button></div></div>'+
+      '<textarea rows="2" maxlength="200" placeholder="写下这张照片的故事（选填）"></textarea>'+
+      '<div class="progress"><i></i></div><div class="state"></div></div>';
+    const thumb=row.querySelector('.thumb'),img=row.querySelector('img');
+    img.onerror=()=>thumb.classList.add('heic');
+    img.src=x.url;
+    const note=row.querySelector('textarea');
+    note.value=x.note;note.oninput=()=>x.note=note.value;
+    note.setAttribute('aria-label','照片'+(i+1)+'留言');
+    note.disabled=x.saved||busy;
+    const remove=row.querySelector('.remove'),retry=row.querySelector('.retry');
+    remove.hidden=x.saved||busy;
+    remove.onclick=()=>{URL.revokeObjectURL(x.url);items.splice(i,1);render()};
+    retry.hidden=!x.error||busy;
+    retry.onclick=()=>uploadOne(x);
+    const bar=row.querySelector('.progress'),state=row.querySelector('.state');
+    bar.hidden=!x.progress&&!x.error;
+    bar.querySelector('i').style.width=(x.progress||0)+'%';
+    if(x.saved){state.textContent='已收到';state.className='state'}
+    else if(x.error){state.textContent=x.error;state.className='state err'}
+    else if(x.progress){state.textContent='上传中 '+x.progress+'%';state.className='state'}
+    else{state.textContent='';state.className='state'}
+    list.append(row);
+  });
+  $('choose').textContent=items.length?'继续添加照片':'选择照片';
+  const left=items.filter(x=>!x.saved).length;
+  $('send').textContent=left?'提交照片（'+left+' 张）':'提交照片';
+  $('name').disabled=busy||items.some(x=>x.saved);
+  $('add').disabled=$('submit').disabled=busy;
+}
+
+async function addFiles(fileList){
+  $('msg').textContent='';
+  for(const file of fileList){
+    if(!file.size||file.size>25*1024*1024){$('msg').textContent='已跳过空文件或超过 25 MB 的照片';continue}
+    if(items.some(x=>x.file.name===file.name&&x.file.size===file.size&&x.file.lastModified===file.lastModified))continue;
+    const x={file,url:URL.createObjectURL(file),note:'',id:uid(),saved:false,error:'',progress:0,sha256:'',shotAt:null,width:0,height:0};
+    items.push(x);
+    // 后台静默提取拍摄时间、校验和与尺寸，不阻塞用户继续添加
+    Promise.all([readShotAt(file),digest(file),dimensions(file)]).then(([shotAt,sha256,d])=>{
+      x.shotAt=shotAt;x.sha256=sha256;x.width=d.w;x.height=d.h;render();
+    });
+  }
+  render();
+}
+$('add').onclick=()=>$('files').click();
+$('files').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('add').ondragover=e=>{e.preventDefault();$('add').classList.add('over')};
+$('add').ondragleave=()=>$('add').classList.remove('over');
+$('add').ondrop=e=>{e.preventDefault();$('add').classList.remove('over');addFiles(e.target.files)};
+
+function uploadOne(x){
+  return new Promise(resolve=>{
+    if(x.saved)return resolve(true);
+    const data=new FormData();
+    data.append('photo',x.file);
+    data.append('author',$('name').value.trim());
+    data.append('note',x.note.trim());
+    if(x.shotAt)data.append('shotAt',x.shotAt);
+    if(x.sha256)data.append('sha256',x.sha256);
+    if(x.file.lastModified)data.append('fileModified',String(x.file.lastModified));
+    if(x.width)data.append('width',String(x.width));
+    if(x.height)data.append('height',String(x.height));
+    x.error='';x.progress=1;render();
+    const xhr=new XMLHttpRequest();
+    xhr.open('POST',API+'/upload/'+x.id);
+    xhr.timeout=180000;
+    xhr.upload.onprogress=e=>{
+      if(e.lengthComputable){x.progress=Math.min(99,Math.round(e.loaded/e.total*100));render()}
+    };
+    xhr.onload=()=>{
+      let ok=false;
+      try{ok=xhr.status>=200&&xhr.status<300&&JSON.parse(xhr.responseText).saved}catch(e){}
+      if(ok){x.saved=true;x.progress=100;x.error='';resolve(true)}
+      else{
+        x.progress=0;
+        x.error=xhr.status===415?'格式不支持，请换用 JPG、PNG、HEIC 或 WebP':xhr.status===413?'文件超过 25 MB':'未确认收到，请重试';
+        resolve(false);
+      }
+      render();
+    };
+    xhr.onerror=()=>{x.progress=0;x.error='网络中断，请重试';render();resolve(false)};
+    xhr.ontimeout=()=>{x.progress=0;x.error='上传超时，请重试';render();resolve(false)};
+    xhr.send(data);
+  });
+}
+
+$('submit').onclick=async()=>{
+  if(!items.length){$('add').click();return}
+  busy=true;render();$('msg').textContent='请保持页面打开，直到全部照片上传完成。';
+  const queue=items.filter(x=>!x.saved);
+  let cursor=0,failed=0;
+  async function worker(){
+    while(cursor<queue.length){
+      const x=queue[cursor++];
+      if(!await uploadOne(x))failed++;
+    }
+  }
+  await Promise.all([worker(),worker()]);
+  busy=false;render();
+  if(failed){$('msg').textContent='有 '+failed+' 张未能确认上传，点「重试」即可，已收到的无需重传。';return}
+  items.forEach(x=>URL.revokeObjectURL(x.url));
+  $('form').classList.add('hidden');$('done').classList.remove('hidden');
+  $('thank').textContent='已收到你的 '+items.length+' 张照片';
+  window.scrollTo(0,0);
+};
+</script>
+</body>
+</html>

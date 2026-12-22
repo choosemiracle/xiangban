@@ -1,0 +1,21 @@
+name = "xiangban"
+main = "dist/server/index.js"
+compatibility_date = "2025-05-01"
+
+# 绑定已有私有 R2 存储桶；请将 bucket_name 改为实际存放 photos/ 的桶名
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "xiangban-photos"
+
+[vars]
+# 是否开启新照片审核（true=新照片待审核，false=直接通过）
+MODERATION = "true"
+# 站点标题
+SITE_TITLE = "香伴这一年"
+# 允许跨域上传的 Pages 域名（默认 https://choosemiracle.github.io）
+GITHUB_ORIGIN = "https://choosemiracle.github.io"
+
+# 以下密钥请用 `npx wrangler secret put NAME` 设置，不要写入本文件：
+# ADMIN_PASSWORD     管理员登录密码（独立部署时使用）
+# SESSION_SECRET     会话签名密钥（随机长字符串）
+# OWNER_EMAIL        Sites 网关模式下的召集人邮箱（可选）

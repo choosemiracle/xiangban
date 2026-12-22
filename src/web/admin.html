@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ee">
+<title>香伴这一年 · 召集人后台</title>
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<div id="login" class="login-screen hidden">
+  <form id="login-form" class="login-card">
+    <div class="mark"><svg viewBox="0 0 32 32"><g id="petal"><ellipse cx="16" cy="9" rx="4" ry="7"/></g><use href="#petal" transform="rotate(60 16 16)"/><use href="#petal" transform="rotate(120 16 16)"/><use href="#petal" transform="rotate(180 16 16)"/><use href="#petal" transform="rotate(240 16 16)"/><use href="#petal" transform="rotate(300 16 16)"/></svg>香伴觉知空间</div>
+    <h1>香伴这一年</h1>
+    <p>照片与留言仅对召集人可见，请输入管理密码。</p>
+    <input id="password" type="password" placeholder="管理密码" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">进入后台</button>
+    <div id="login-msg" class="err"></div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><svg viewBox="0 0 32 32"><g id="petal"><ellipse cx="16" cy="9" rx="4" ry="7"/></g><use href="#petal" transform="rotate(60 16 16)"/><use href="#petal" transform="rotate(120 16 16)"/><use href="#petal" transform="rotate(180 16 16)"/><use href="#petal" transform="rotate(240 16 16)"/><use href="#petal" transform="rotate(300 16 16)"/></svg><span>香伴这一年</span><small>召集人后台</small></div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="photos">照片管理</button>
+        <button class="tab" data-tab="export">回忆展映与导出</button>
+      </nav>
+      <div class="top-actions"><button id="start-show" class="btn ghost">全屏轮播</button><button id="logout" class="btn text">退出</button></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-photos">
+      <div class="stats" id="stats"></div>
+
+      <div class="panel filters">
+        <div class="filter-row">
+          <label>审核状态<select id="f-status"><option value="all">全部</option><option value="pending">待审核</option><option value="approved">已通过</option><option value="rejected">已驳回</option></select></label>
+          <label>精选<select id="f-featured"><option value="all">全部</option><option value="yes">仅精选</option><option value="no">非精选</option></select></label>
+          <label>提交人<select id="f-author"><option value="all">全部</option></select></label>
+          <label>拍摄时间<select id="f-shot-range"><option value="all">全部</option><option value="this-year">今年</option><option value="last-year">去年</option><option value="undated">无拍摄时间</option></select></label>
+          <label>排序<select id="f-sort"><option value="order">手动排序</option><option value="shot-desc">拍摄时间 · 新→旧</option><option value="shot-asc">拍摄时间 · 旧→新</option><option value="submit-desc">提交时间 · 新→旧</option><option value="submit-asc">提交时间 · 旧→新</option><option value="author">按提交人</option></select></label>
+          <label class="grow">搜索<input id="f-q" type="search" placeholder="留言 / 姓名 / 文件名"></label>
+        </div>
+      </div>
+
+      <div class="panel toolbar">
+        <div class="toolbar-left">
+          <label class="check"><input id="select-all" type="checkbox"> 全选 <span id="sel-count"></span></label>
+          <button class="btn small" data-batch="approve">通过</button>
+          <button class="btn small" data-batch="reject">驳回</button>
+          <button class="btn small" data-batch="feature">设为精选</button>
+          <button class="btn small" data-batch="unfeature">取消精选</button>
+          <button class="btn small danger" data-batch="delete">删除</button>
+          <button class="btn small ghost" id="toggle-dupes">重复照片</button>
+        </div>
+        <div class="toolbar-right"><span class="hint" id="sort-hint">可拖拽卡片调整播放顺序</span><a class="btn small ghost" href="/export.csv">导出 CSV</a><button class="btn small ghost" id="refresh">刷新</button></div>
+      </div>
+
+      <div id="dupes" class="panel dupes hidden"></div>
+      <div id="gallery" class="gallery"></div>
+      <div id="empty" class="empty hidden">还没有符合条件的照片。</div>
+    </section>
+
+    <section id="tab-export" class="hidden">
+      <div class="export-grid">
+        <div class="panel export-card">
+          <div class="eyebrow">01 · 现场展映</div>
+          <h2>全屏轮播</h2>
+          <p>照片、留言与署名同步呈现，自动适配横竖构图，支持缓慢推拉、淡入淡出、背景音乐与键盘控制，适合投影仪展映。</p>
+          <div class="export-controls">
+            <label>播放间隔<select id="show-interval"><option value="4">4 秒</option><option value="5" selected>5 秒</option><option value="6">6 秒</option><option value="8">8 秒</option><option value="10">10 秒</option><option value="15">15 秒</option></select></label>
+            <label>转场<select id="show-effect"><option value="fade" selected>淡入淡出</option><option value="none">直接切换</option></select></label>
+            <label class="file-label">背景音乐<input id="bgm-file" type="file" accept="audio/*"></label>
+          </div>
+          <button class="btn primary" id="show-start">开始放映</button>
+        </div>
+
+        <div class="panel export-card">
+          <div class="eyebrow">02 · 演示文稿</div>
+          <h2>导出 PPTX</h2>
+          <p>用 PptxGenJS 生成可编辑的 PowerPoint：封面、逐张照片与留言署名、结束页，文字可在 PowerPoint / Keynote 中直接修改。</p>
+          <label class="inline-check"><input type="checkbox" id="ppt-featured"> 仅导出精选照片</label>
+          <button class="btn primary" id="do-ppt">生成 PPTX</button>
+        </div>
+
+        <div class="panel export-card">
+          <div class="eyebrow">03 · 原图归档</div>
+          <h2>下载全部 ZIP</h2>
+          <p>原始照片字节不压缩改写，附留言、署名、拍摄时间与提交时间的 CSV / JSON 清单，便于长期保存。</p>
+          <label class="inline-check"><input type="checkbox" id="zip-all"> 包含待审核与已驳回照片</label>
+          <button class="btn primary" id="do-zip">打包下载 ZIP</button>
+        </div>
+
+        <div class="panel export-card">
+          <div class="eyebrow">04 · 可打印纪念册</div>
+          <h2>生成 PDF 纪念册</h2>
+          <p>自动按 A4 排版封面与图文页，留白与中文竖排气质兼顾。点击后打开打印预览，选择「存储为 PDF」即可保存。</p>
+          <label class="inline-check"><input type="checkbox" id="book-featured"> 仅收录精选照片</label>
+          <button class="btn primary" id="do-book">排版并打印 / 存为 PDF</button>
+        </div>
+
+        <div class="panel export-card wide">
+          <div class="eyebrow">05 · 年度影片</div>
+          <h2>生成 1080P MP4 视频</h2>
+          <p>使用项目自带的 FFmpeg 工具生成 16:9 或 9:16 成片，含图文字幕、缓慢推拉、淡入淡出转场与背景音乐。先下载视频工程包，再在本机执行一条命令即可。</p>
+          <div class="export-controls">
+            <label>画幅<select id="video-aspect"><option value="16:9">16:9 · 横屏投影</option><option value="9:16">9:16 · 竖屏手机</option></select></label>
+            <label>每张停留<select id="video-interval"><option value="4">4 秒</option><option value="5" selected>5 秒</option><option value="6">6 秒</option><option value="8">8 秒</option></select></label>
+            <label class="file-label">背景音乐（可选）<input id="video-bgm" type="file" accept="audio/*"></label>
+          </div>
+          <button class="btn primary" id="do-videobundle">下载视频工程包</button>
+          <pre class="cmd" id="video-cmd"></pre>
+        </div>
+      </div>
+      <div id="export-progress" class="progress-wrap hidden"><span id="export-msg"></span><div class="bar"><i id="export-bar"></i></div></div>
+    </section>
+  </main>
+</div>
+
+<!-- 编辑弹窗 -->
+<div id="modal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head"><h3>编辑照片信息</h3><button id="modal-close" class="btn text">关闭</button></div>
+    <label>署名 <small>（留空为匿名）</small><input id="e-name" type="text" maxlength="40"></label>
+    <label>留言<textarea id="e-note" rows="3" maxlength="200"></textarea></label>
+    <label>拍摄时间 <small>（格式 YYYY-MM-DD 或留空）</small><input id="e-shot" type="text" placeholder="2026-05-01 或 2026-05-01T12:00:00"></label>
+    <div class="modal-row">
+      <label>审核状态<select id="e-status"><option value="pending">待审核</option><option value="approved">已通过</option><option value="rejected">已驳回</option></select></label>
+      <label class="inline-check"><input id="e-featured" type="checkbox"> 设为精选</label>
+    </div>
+    <div class="modal-head"><small id="e-meta"></small><button id="e-delete" class="btn small danger">删除照片</button></div>
+    <button id="e-save" class="btn primary">保存修改</button>
+  </div>
+</div>
+
+<!-- 全屏轮播 -->
+<div id="slideshow" class="slideshow hidden" tabindex="-1">
+  <div class="stage" id="stage">
+    <div class="slide-layer" id="layer-a"><img class="slide-img" alt=""></div>
+    <div class="slide-layer" id="layer-b"><img class="slide-img" alt=""></div>
+  </div>
+  <div class="slide-caption" id="slide-caption"><p class="note"></p><p class="author"></p></div>
+  <div class="slide-top"><span id="slide-count"></span><button id="slide-close" class="btn text">退出 · Esc</button></div>
+  <div class="slide-controls" id="slide-controls">
+    <button id="slide-prev" title="上一张 · ←">上一张</button>
+    <button id="slide-play" title="播放/暂停 · 空格">暂停</button>
+    <button id="slide-next" title="下一张 · →">下一张</button>
+    <button id="slide-loop" title="循环播放 · L">循环：开</button>
+    <button id="slide-music" title="背景音乐 · M">音乐：关</button>
+    <button id="slide-fs" title="全屏 · F">全屏</button>
+    <span class="slide-progress"><i id="slide-bar"></i></span>
+  </div>
+  <audio id="slide-audio" loop></audio>
+</div>
+
+<!-- 纪念册打印排版 -->
+<div id="book" class="book hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="/vendor/jszip.min.js"></script>
+<script src="/vendor/pptxgenjs.min.js"></script>
+<script src="/admin.js"></script>
+</body>
+</html>
