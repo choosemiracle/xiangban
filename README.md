@@ -47,14 +47,20 @@ node server/index.mjs
 
 当前 VPS（`/home/phone-access/xiangban`）已完成：Node 服务以 `phone-access` 用户级 systemd 常驻（`xiangban.service` 已 enable，`Restart=always`），监听 `127.0.0.1:8787`；Pillow 13 与静态 FFmpeg/FFprobe 已离线安装在 `~/.local/`，服务端 MP4 / PDF 导出可直接使用，不依赖外网。
 
-最后一步（需 root 与域名解析）：
+已完整上线：**https://memory.inwardlight.space/**（后台 `/admin`）。所有前后端、照片原图、留言与导出成片都在这台 VPS 上，不依赖 GitHub Pages / Cloudflare / ChatGPT Sites 或任何外部存储。
 
-1. 在阿里云云解析添加 A 记录：`memory.inwardlight.space → 8.153.160.61`。
-2. 以 root 运行：
-   ```sh
-   sudo bash /home/phone-access/xiangban/deploy/install.sh
-   ```
-   脚本会签发 Let's Encrypt 证书、写入 `deploy/memory.inwardlight.space.conf`、复用已运行的用户级服务（不会重复启动第二个实例）、重载 Nginx。
+部署状态：
+
+1. 阿里云云解析已添加 A 记录 `memory.inwardlight.space → 8.153.160.61`（ECS 实例 `i-uf6bbe57e23561gyvbpa`，华东2上海）。
+2. 已以 root 执行 `deploy/install.sh`：签发 Let's Encrypt 证书（`/etc/letsencrypt/live/memory.inwardlight.space/`）、写入 `/etc/nginx/conf.d/memory.inwardlight.space.conf`（80 跳转 HTTPS、443 反代 `127.0.0.1:8787`）、复用已运行的用户级服务并重载 Nginx；VPS 上已有的 `dyadzen-certbot-renew.timer` 每天执行 `certbot renew` 并 reload nginx，会自动续期本证书。
+3. Node 服务以 `phone-access` 用户级 systemd 常驻（`xiangban.service` 已 enable + `Linger=yes` + `Restart=always`，重启 VPS 后自动恢复）；Pillow 13 与静态 FFmpeg/FFprobe 离线装在 `~/.local/`，服务端 MP4 / PDF 导出不依赖外网。
+4. VPS 内网 DNS（`100.100.2.136/138`）曾不可用，已通过 NetworkManager 将 `cloud-init eth0` 的 DNS 固定为 `223.5.5.5, 114.114.114.114`，证书申请与云助手通道恢复正常。
+
+重新安装 / 换域名时，以 root 运行即可（幂等，不会重复启动第二个服务实例）：
+
+```sh
+bash /home/phone-access/xiangban/deploy/install.sh
+```
 
 服务管理（无需 root）：
 
