@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>香伴这一年 · 照片征集</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#292f24;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:886px;margin:auto;padding:30px 20px}header{background:linear-gradient(90deg,#141e11a6,transparent 84%),url(./tea.jpg) center/cover;color:#fffdf4;padding:36px 6% 42px;border-radius:22px;overflow:hidden}header div,button,footer,.pick,.line{display:flex;align-items:center;justify-content:center;gap:9px}header div{justify-content:flex-start;letter-spacing:3px;font-size:14px}svg{flex:none;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}header svg{width:29px;height:29px;stroke-width:1.2}h1{font:500 clamp(40px,6vw,60px)/1.3 "Songti SC",STSong,"Noto Serif CJK SC",serif;letter-spacing:.11em;margin:23px 0 13px}header p{margin:0;line-height:1.9;letter-spacing:.04em}section{background:white;border:1px solid #e9e7dd;border-radius:22px;margin-top:20px;padding:30px 42px;box-shadow:0 5px 20px #46361006}
+button,input,textarea{font:inherit;color:inherit}button,.pick{cursor:pointer}button{border:none;background:none;padding:0}button:active,.pick:active{transform:scale(.99)}.pick{flex-direction:column;gap:5px;width:100%;background:#f6f8f2;border:1.5px dashed #97a58a;border-radius:15px;padding:25px 5px;color:#425c36}.pick:hover{background:#edf2e7}.pick strong{font-weight:600;font-size:19px}.pick svg{width:40px;height:40px;margin-bottom:4px;stroke-width:1.35}small,footer{font-size:14px;color:#76796e}label{display:block;font-weight:550;margin:24px 0 8px}label small{font-weight:400}input,textarea{width:100%;min-width:0;border:1px solid #dedfd6;border-radius:11px;padding:12px 15px;background:#fff}textarea{resize:vertical;display:block}input:focus,textarea:focus,button:focus-visible{outline:2px solid #829572}::placeholder{color:#91958b}.primary{width:100%;background:#405b38;color:white;padding:14px;border-radius:12px;margin-top:24px;letter-spacing:.06em;font-weight:550;font-size:17px}.primary:hover{background:#324c2b}footer{margin:17px 0 0;gap:6px}footer svg{width:16px;height:16px}article{display:flex;align-items:center;gap:16px;border-top:1px solid #eeeee8;padding:18px 0}article img{display:block;width:98px;height:98px;object-fit:cover;border-radius:9px;background:#efefe9;font-size:13px}article div{flex:1;min-width:0;overflow-wrap:anywhere}.line{justify-content:space-between;margin-bottom:6px}.line button{color:#945538;font-size:14px;padding:4px 6px}textarea{padding:8px 10px;line-height:1.4}.compact{flex-direction:row;padding:12px}.compact svg{width:25px;height:25px;margin:0}.compact strong{font-size:16px}.compact small,[hidden]{display:none!important}#msg{color:#985030;text-align:center;margin-top:10px}#msg:empty{display:none}#done{text-align:center}h2{font-size:21px}a{color:#476039}button:disabled{cursor:wait;opacity:.75}
+@media(max-width:600px){main{padding:0 0 20px}header{border-radius:0;padding:28px 23px 49px;background-position:58% center;background-image:linear-gradient(90deg,#0e170bbe,#1619091f),url(./tea.jpg)}header p{font-size:15px;letter-spacing:0}section{margin:-20px 12px 0;padding:21px 17px;border-radius:18px;position:relative}.pick{padding:29px 4px}.compact{padding:12px 4px}article{gap:11px}article img{width:78px;height:90px}small,footer{font-size:13px}label{margin-top:21px}}
+</style></head><body><main><header><div><svg viewBox="0 0 32 32"><g id="petal"><ellipse cx="16" cy="9" rx="4" ry="7"/></g><use href="#petal" transform="rotate(60 16 16)"/><use href="#petal" transform="rotate(120 16 16)"/><use href="#petal" transform="rotate(180 16 16)"/><use href="#petal" transform="rotate(240 16 16)"/><use href="#petal" transform="rotate(300 16 16)"/></svg>香伴觉知空间</div>
+<h1>香伴这一年</h1><p>一顿饭，一次围坐，一个笑起来的瞬间。<br>挑几张你舍不得删的照片，<br>和我们一起，拼出这一年的回忆。</p></header>
+<section id="form"><div id="list"></div>
+<input id="files" type="file" hidden multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+<button id="add" class="pick"><svg viewBox="0 0 32 32"><path d="M17 5H7a4 4 0 0 0-4 4v15a4 4 0 0 0 4 4h18a4 4 0 0 0 4-4V14M3 23l7-7 6 6 6-7 7 7M25 2v10M20 7h10"/><circle cx="12" cy="11" r="2"/></svg><strong id="choose">选择照片</strong><small>可多选，每张限 25 MB，可逐张留言</small></button>
+<label for="name">你的姓名 <small>（选填）</small></label><input id="name" placeholder="怎么称呼你？留空也可以" maxlength="40" autocomplete="off">
+<button id="submit" class="primary"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><span id="send">提交照片</span></button><div id="msg" role="status"></div>
+<footer><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>照片仅交给召集人，用于制作年度回忆</footer></section>
+<section id="done" hidden><h2 id="thank"></h2>谢谢你，让我们从你的眼里再看一次这一年。<button class="primary" onclick="location.reload()">再传几张</button></section>
+<script>
+const $=id=>document.getElementById(id),items=[];let busy=false;
+$('add').onclick=()=>$('files').click();
+function render(){
+ $('list').replaceChildren();
+ items.forEach((x,i)=>{
+ let row=document.createElement('article');
+ row.innerHTML='<img alt="照片预览"><div><div class="line"><small></small><button>移除</button></div><textarea rows="2" maxlength="200" placeholder="写下这张照片的故事（选填）"></textarea></div>';
+ let img=row.querySelector('img'),note=row.querySelector('textarea'),remove=row.querySelector('button');
+ img.onerror=()=>{img.alt=x.file.name};img.src=x.url;
+ row.querySelector('small').textContent='照片 '+(i+1)+(x.saved?' · 已收到':'');
+ note.value=x.note;note.oninput=()=>x.note=note.value;note.setAttribute('aria-label','照片'+(i+1)+'留言');note.disabled=x.saved||busy;
+ remove.hidden=x.saved||busy;remove.onclick=()=>{URL.revokeObjectURL(x.url);items.splice(i,1);render()};
+ $('list').append(row)
+ });
+ $('choose').textContent=items.length?'继续添加照片':'选择照片';
+ $('add').classList.toggle('compact',!!items.length);
+ $('send').textContent=items.length?'提交照片（'+items.filter(x=>!x.saved).length+' 张）':'提交照片';
+ $('name').disabled=busy||items.some(x=>x.saved);$('add').disabled=$('submit').disabled=busy;
+}
+$('files').onchange=e=>{
+ $('msg').textContent='';
+ for(const file of e.target.files){
+ if(!file.size||file.size>25*1024*1024){$('msg').textContent='已跳过空文件或超过 25 MB 的照片';continue}
+ if(items.some(x=>x.file.name===file.name&&x.file.size===file.size&&x.file.lastModified===file.lastModified))continue;
+ items.push({file,url:URL.createObjectURL(file),note:'',id:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')})
+ }e.target.value='';render()
+};
+$('submit').onclick=async()=>{
+ if(!items.length){$('add').click();return}
+ busy=true;render();$('msg').textContent='请保持页面打开，直到提交完成。';
+ for(let [i,x] of items.entries()){
+ if(x.saved)continue;
+ $('send').textContent='正在上传 '+(i+1)+' / '+items.length;
+ const data=new FormData();data.append('photo',x.file);data.append('author',$('name').value.trim());data.append('note',x.note.trim());
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),150000);
+ try{
+ let r=await fetch('https://xiangban-memories-2026.workspace-384571.chatgpt.site/upload/'+x.id,{method:'POST',body:data,signal:controller.signal});
+ if(!r.ok||!(await r.json()).saved)throw Error(r.status);
+ x.saved=true;
+ }catch(e){busy=false;render();$('msg').textContent='第 '+(i+1)+' 张'+(e.message==='415'?'格式不支持，请移除后换用 JPG、PNG、HEIC 或 WebP。':'未能确认上传，请检查网络后再次提交。')+' 已收到的照片无需重传。';return}finally{clearTimeout(timer)}
+ }
+ items.forEach(x=>URL.revokeObjectURL(x.url));$('form').hidden=true;$('done').hidden=false;$('thank').textContent='已收到你的 '+items.length+' 张照片';window.scrollTo(0,0)
+};
+</script></main></body></html>

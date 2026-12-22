@@ -1,4 +1,8 @@
 # 香伴这一年
+ 
+[打开照片征集页](https://choosemiracle.github.io/xiangban/) · [召集人后台](https://xiangban-memories-2026.workspace-384571.chatgpt.site/admin)
+
+GitHub Pages 发布 main 的 /docs。修改上传界面后运行 `node scripts/pages.mjs` 并提交 docs。Worker 需独立发布。后台可导出带照片文件名的 CSV。
 
 香伴觉知空间年度照片征集页。伙伴可以一次选多张照片，为每张照片写一句话，也可以匿名提交。召集人在 `/admin` 查看留言、署名并下载照片。
 
