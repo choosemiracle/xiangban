@@ -45,14 +45,27 @@ node server/index.mjs
 
 ## VPS 部署（memory.inwardlight.space）
 
-1. DNS 添加 A 记录：`memory.inwardlight.space → <VPS IP>`。
-2. 把代码放到 `/home/phone-access/xiangban`，运行：
+当前 VPS（`/home/phone-access/xiangban`）已完成：Node 服务以 `phone-access` 用户级 systemd 常驻（`xiangban.service` 已 enable，`Restart=always`），监听 `127.0.0.1:8787`；Pillow 13 与静态 FFmpeg/FFprobe 已离线安装在 `~/.local/`，服务端 MP4 / PDF 导出可直接使用，不依赖外网。
+
+最后一步（需 root 与域名解析）：
+
+1. 在阿里云云解析添加 A 记录：`memory.inwardlight.space → 8.153.160.61`。
+2. 以 root 运行：
    ```sh
-   sudo bash deploy/install.sh
+   sudo bash /home/phone-access/xiangban/deploy/install.sh
    ```
-   脚本会自动安装 FFmpeg / Pillow、申请 Let's Encrypt 证书、写入 `deploy/memory.inwardlight.space.conf` 与 `deploy/xiangban.service`、启动服务并重载 Nginx。
-3. 管理员密码与会话密钥写在 `/home/phone-access/xiangban/.env`（权限 600，不入库）；可用 `sudo systemctl restart xiangban` 重启。
-4. 照片、留言、导出成片全部存放在 `data/`；备份只需打包该目录。背景音乐放到 `data/bgm/`，管理后台可直接选择。
+   脚本会签发 Let's Encrypt 证书、写入 `deploy/memory.inwardlight.space.conf`、复用已运行的用户级服务（不会重复启动第二个实例）、重载 Nginx。
+
+服务管理（无需 root）：
+
+```sh
+export XDG_RUNTIME_DIR=/run/user/1002 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1002/bus
+systemctl --user status xiangban
+systemctl --user restart xiangban
+journalctl --user -u xiangban -f
+```
+
+管理员密码与会话密钥写在 `/home/phone-access/xiangban/.env`（权限 600，不入库）。照片、留言、导出成片全部存放在 `data/`；备份只需打包该目录。背景音乐放到 `data/bgm/`，管理后台可直接选择。
 
 ## 隐私说明
 

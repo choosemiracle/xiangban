@@ -1,0 +1,18 @@
+[Unit]
+Description=Xiangban memory platform (self-hosted)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/phone-access/xiangban
+EnvironmentFile=/home/phone-access/xiangban/.env
+Environment=PATH=/home/phone-access/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/node /home/phone-access/xiangban/server/index.mjs
+Restart=always
+RestartSec=3
+StandardOutput=append:/home/phone-access/xiangban/data/server.log
+StandardError=append:/home/phone-access/xiangban/data/server.log
+
+[Install]
+WantedBy=default.target

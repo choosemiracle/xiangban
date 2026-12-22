@@ -130,7 +130,8 @@ async function handleExportApi(req, env, p) {
     const kind = m[2];
     if (!kind) return json({ job });
     if (job.status !== 'done') return reject(409);
-    const file = kind === 'download' ? (job.kind === 'pdf' ? jobFile(id) + '.pdf' : jobFile(id) + '.mp4') : jobFile(id) + '.' + kind;
+    const ext = kind === 'pdf' || (kind === 'download' && job.kind === 'pdf') ? '.pdf' : '.mp4';
+    const file = join(jobsDir, id) + ext;
     try {
       const st = await stat(file);
       const stream = Readable.toWeb(createReadStream(file));
