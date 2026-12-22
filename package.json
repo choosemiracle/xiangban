@@ -1,0 +1,10 @@
+{
+  "name": "xiangban",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/upload.mjs",
+    "build": "bash scripts/build.sh",
+    "validate": "node scripts/validate-artifact.mjs"
+  }
+}
