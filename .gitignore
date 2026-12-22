@@ -11,3 +11,4 @@ tools/export/*.pdf
 tools/export/*.zip
 __pycache__/
 *.pyc
+data/

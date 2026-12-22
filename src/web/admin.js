@@ -70,6 +70,7 @@
       if (!me.admin) { showLogin(me.mode); return; }
       $('login').classList.add('hidden'); $('app').classList.remove('hidden');
       await load();
+      await initServerExport();
       if (new URLSearchParams(location.search).get('show') === '1') showStart();
     } catch (e) { showLogin('password'); }
   }
@@ -581,6 +582,43 @@
       exportProgress(null); toast('视频工程包已下载，按页面下方命令生成 MP4', 4000);
     } catch (err) { exportProgress(null); toast('生成失败：' + err.message, 4000); }
   };
+
+  /* ---------- 自托管服务端导出（MP4 / PDF） ---------- */
+  async function initServerExport() {
+    try {
+      const r = await api('/api/export/bgm');
+      const box = $('server-export');
+      if (!box || !r) return;
+      box.classList.remove('hidden');
+      const sel = $('server-bgm');
+      sel.replaceChildren(new Option('无音乐', ''));
+      for (const f of r.bgm || []) sel.append(new Option(f, f));
+      const run = async (kind) => {
+        const aspect = $('video-aspect').value, interval = $('video-interval').value;
+        exportProgress('服务器正在生成' + (kind === 'pdf' ? ' PDF 纪念册' : ' MP4 视频') + '…', 5);
+        try {
+          const job = await jsonApi('/api/export/job', 'POST', {
+            kind, aspect, interval, bgm: sel.value, scope: 'approved',
+          });
+          for (let i = 0; i < 600; i++) {
+            await new Promise((r) => setTimeout(r, 2000));
+            const st = await api('/api/export/job/' + job.job.id);
+            if (st.job.status === 'done') {
+              exportProgress('已生成，开始下载', 100);
+              setTimeout(() => exportProgress(null), 1500);
+              location.href = '/api/export/job/' + job.job.id + '/' + (kind === 'pdf' ? 'pdf' : 'video');
+              return;
+            }
+            if (st.job.status === 'error') throw new Error(st.job.error || '生成失败');
+            exportProgress('服务器正在处理…（约需几十秒至几分钟，可保持页面打开）', Math.min(95, 10 + i));
+          }
+          throw new Error('等待超时');
+        } catch (err) { exportProgress(null); toast('服务端导出失败：' + err.message, 5000); }
+      };
+      $('do-server-video').onclick = () => run('video');
+      $('do-server-pdf').onclick = () => run('pdf');
+    } catch { /* 非自托管部署不显示服务端导出按钮 */ }
+  }
 
   boot();
 })();

@@ -111,6 +111,13 @@
             <label>每张停留<select id="video-interval"><option value="4">4 秒</option><option value="5" selected>5 秒</option><option value="6">6 秒</option><option value="8">8 秒</option></select></label>
             <label class="file-label">背景音乐（可选）<input id="video-bgm" type="file" accept="audio/*"></label>
           </div>
+          <div id="server-export" class="hidden">
+            <div class="export-controls">
+              <label>服务器背景音乐<select id="server-bgm"><option value="">无音乐</option></select></label>
+            </div>
+            <button class="btn primary" id="do-server-video">在服务器生成 MP4</button>
+            <button class="btn" id="do-server-pdf">在服务器生成 PDF 纪念册</button>
+          </div>
           <button class="btn primary" id="do-videobundle">下载视频工程包</button>
           <pre class="cmd" id="video-cmd"></pre>
         </div>

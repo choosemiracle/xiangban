@@ -2,11 +2,14 @@ import { ID_PATTERN, KEY_PATTERN, GITHUB_ORIGIN, EXT_MIME } from '../shared/mode
 import { handleUpload, handleAdminApi } from './api.js';
 import { handlePage } from './pages.js';
 import { authMode, isAdmin } from './auth.js';
+import { createKvBucket } from './kv-adapter.js';
 
 const reject = (status) => new Response(null, { status, headers: { 'Cache-Control': 'no-store' } });
 
 export default {
   async fetch(req, env) {
+    // R2 未开通时自动回退到 Workers KV，业务代码无需改动
+    if (!env.BUCKET && env.PHOTOS_KV) env = { ...env, BUCKET: createKvBucket(env.PHOTOS_KV) };
     const u = new URL(req.url);
     const p = u.pathname;
     const allowOrigin = env.GITHUB_ORIGIN || GITHUB_ORIGIN;

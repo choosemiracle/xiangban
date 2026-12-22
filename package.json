@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/upload.mjs && node tests/api.mjs",
+    "test": "node tests/upload.mjs && node tests/api.mjs && node tests/kv.mjs && node tests/server.mjs",
     "build": "bash scripts/build.sh",
     "validate": "node scripts/validate-artifact.mjs",
     "dev": "wrangler dev --port 8787",
